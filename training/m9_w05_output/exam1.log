@@ -1,0 +1,23 @@
+﻿python.exe : E:\DeepFake\.venv314\Lib\site-packages\insightface\utils\face_align.py:23: FutureWarning: `estimate` is de
+precated since version 0.26 and will be removed in version 2.2. Please use `SimilarityTransform.from_estimate` class co
+nstructor instead.
+At line:2 char:1
++ & $py "$t\m5_eval_holdout.py" $m "$t\m9_w05_output\exam1_detail.csv"  ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (E:\DeepFake\.ve...ructor instead.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  tform.estimate(lmk, dst)
+[33mWARNING: The installed PyTorch 2.11.0+cu128 uses CUDA 12.x, but onnxruntime-gpu is built with CUDA 13.x. Please install PyTorch for CUDA 13.x to be compatible.[0m
+[20/160]
+[40/160]
+[60/160]
+[80/160]
+[100/160]
+[120/160]
+[140/160]
+[160/160]
+
+===== 留出集 160 条考试 =====
+抓对伪造 63/80 | 错杀真实 33/80 | 漏掉伪造 17 | 总正确率 68.8%
+明细已保存 E:\DeepFake\training\m9_w05_output\exam1_detail.csv
