@@ -71,3 +71,9 @@ _wildreal/
 _swap_models/
 _swap_source/
 _swap_output/
+
+# 鏈細璇濇柊澧烇細B绔欓噰闆嗗伐浣滃尯锛堝惈澶ч噺瑙嗛/淇℃伅json锛?
+videos_bilibili_new/
+_wechat_shots/
+training/*/checkpoint.pth
+
