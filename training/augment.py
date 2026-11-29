@@ -45,3 +45,34 @@ def val_transforms():
         T.ToTensor(),
         T.Normalize(MEAN, STD),
     ])
+
+
+class RandomDownscale:
+    """分辨率均衡增广：随机降采样到 25%~70% 再放大回原尺寸，
+    模拟低分辨率源视频，堵住"分辨率=真伪捷径"（对真伪两侧同样施加）。"""
+
+    def __init__(self, p=0.5, scale_range=(0.25, 0.70)):
+        self.p, self.scale_range = p, scale_range
+
+    def __call__(self, img):
+        if random.random() < self.p:
+            w, h = img.size
+            s = random.uniform(*self.scale_range)
+            img = img.resize((max(1, int(w * s)), max(1, int(h * s))),
+                             PIL.Image.BILINEAR)
+            img = img.resize((w, h), PIL.Image.BILINEAR)
+        return img
+
+
+def train_transforms_res():
+    """分辨率均衡版训练变换（在原增强基础上加 RandomDownscale）。"""
+    return T.Compose([
+        T.RandomResizedCrop(224, scale=(0.7, 1.0), ratio=(0.9, 1.1)),
+        T.RandomHorizontalFlip(),
+        T.ColorJitter(brightness=0.25, contrast=0.25, saturation=0.2, hue=0.02),
+        T.GaussianBlur(kernel_size=3, sigma=(0.1, 1.5)),
+        T.RandomApply([JPEGCompress()], p=0.5),
+        RandomDownscale(p=0.5),
+        T.ToTensor(),
+        T.Normalize(MEAN, STD),
+    ])
