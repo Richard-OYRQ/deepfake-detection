@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""M13 完整版训练+三卷考试链（夜间自动）：
+"""M13 完整版训练+四卷考试链（夜间自动）：
 1) 训练 B0（7954条池：剔除低质后3454 + ForgeryNet真实3500 + DF-VAE伪造1000，6:2:2重划分）
-2) 留出集160 / 考卷2·174 / 考卷3·100 三卷考试
+2) 留出集160 / 考卷2·174 / 考卷3·100 / 考卷4·400 四卷考试
 3) 汇总正确率写 SUMMARY.txt
 日志: training/m13_full.log"""
 import csv
@@ -45,13 +45,15 @@ def main():
             f.write("\n训练失败，终止链\n")
         return
     model = os.path.join(OUT, "best_model.pth")
-    # 2) 三卷考试
+    # 2) 四卷考试
     run([PY, os.path.join(T, "m5_eval_holdout.py"), model,
          os.path.join(OUT, "holdout_detail.csv")], "EXAM_holdout")
     run([PY, os.path.join(T, "m5_eval_exam2.py"), model, "rgb",
          os.path.join(OUT, "exam2_detail.csv")], "EXAM_exam2")
     run([PY, os.path.join(T, "m6_eval_exam3.py"), model,
          os.path.join(OUT, "exam3_detail.csv")], "EXAM_exam3")
+    run([PY, os.path.join(T, "m7_eval_exam4.py"), model,
+         os.path.join(OUT, "exam4_detail.csv")], "EXAM_exam4")
     # 3) 汇总
     try:
         s = ["M13 完整版（3454+ForgeryNet真实3500+DF-VAE伪造1000，6:2:2重划分）",
@@ -59,6 +61,7 @@ def main():
              f"留出集: {acc(os.path.join(OUT, 'holdout_detail.csv'))}",
              f"考卷2: {acc(os.path.join(OUT, 'exam2_detail.csv'))}",
              f"考卷3: {acc(os.path.join(OUT, 'exam3_detail.csv'))}",
+             f"考卷4: {acc(os.path.join(OUT, 'exam4_detail.csv'))}",
              f"总耗时: {(time.time()-t0)/60:.0f} 分钟"]
         with open(os.path.join(OUT, "SUMMARY.txt"), "w", encoding="utf-8") as f:
             f.write("\n".join(s))
