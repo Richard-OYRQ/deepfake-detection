@@ -5,6 +5,8 @@
 import io
 import random
 
+import numpy as np
+
 import PIL.Image
 import torchvision.transforms as T
 
@@ -26,9 +28,24 @@ class JPEGCompress:
         return PIL.Image.open(buf).convert("RGB")
 
 
-def train_transforms():
+class RandomDarkness:
+    """暗光模拟（D3）：随机 gamma 1.2~2.8 降低亮度（gamma>1 压暗中调）——暗场景会压缩换脸伪影痕迹，
+    训练时随机暗化让模型学会在低亮度下判别。仅训练集使用。"""
+
+    def __init__(self, p=0.5, gamma_min=1.2, gamma_max=2.8):
+        self.p, self.gamma_min, self.gamma_max = p, gamma_min, gamma_max
+
+    def __call__(self, img):
+        if random.random() < self.p:
+            g = random.uniform(self.gamma_min, self.gamma_max)
+            arr = (np.array(img).astype(np.float32) / 255.0) ** g * 255.0
+            img = PIL.Image.fromarray(arr.clip(0, 255).astype(np.uint8))
+        return img
+
+
+def train_transforms(size=224):
     return T.Compose([
-        T.RandomResizedCrop(224, scale=(0.7, 1.0), ratio=(0.9, 1.1)),
+        T.RandomResizedCrop(size, scale=(0.7, 1.0), ratio=(0.9, 1.1)),
         T.RandomHorizontalFlip(),
         T.ColorJitter(brightness=0.25, contrast=0.25, saturation=0.2, hue=0.02),
         T.GaussianBlur(kernel_size=3, sigma=(0.1, 1.5)),   # 美颜/柔焦模拟
@@ -38,10 +55,10 @@ def train_transforms():
     ])
 
 
-def val_transforms():
+def val_transforms(size=224):
     return T.Compose([
         T.Resize(256),
-        T.CenterCrop(224),
+        T.CenterCrop(size),
         T.ToTensor(),
         T.Normalize(MEAN, STD),
     ])
@@ -62,6 +79,20 @@ class RandomDownscale:
                              PIL.Image.BILINEAR)
             img = img.resize((w, h), PIL.Image.BILINEAR)
         return img
+
+
+def train_transforms_dark(size=224):
+    """D3 训练变换：在标准增强基础上加暗光模拟（RandomDarkness）。"""
+    return T.Compose([
+        T.RandomResizedCrop(size, scale=(0.7, 1.0), ratio=(0.9, 1.1)),
+        T.RandomHorizontalFlip(),
+        T.ColorJitter(brightness=0.25, contrast=0.25, saturation=0.2, hue=0.02),
+        T.GaussianBlur(kernel_size=3, sigma=(0.1, 1.5)),
+        RandomDarkness(p=0.5, gamma_min=1.2, gamma_max=2.8),
+        T.RandomApply([JPEGCompress()], p=0.5),
+        T.ToTensor(),
+        T.Normalize(MEAN, STD),
+    ])
 
 
 def train_transforms_res():
